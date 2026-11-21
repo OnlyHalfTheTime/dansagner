@@ -27,6 +27,6 @@ quote: It's your fiction that interests me. Your studies of the interplay of hum
 
 <!-- Imported from Audible purchase history. Purchased 2021-07-24; marked Finished in library, finish date unknown. -->
 
-Truly gorgeous writing.  This man is not a legend without reason.  Visionary and foundational are his works.  The very first story had me hook, line, and sinker.  The last one left you with a feeling of dread.  If we didn't have a term for Pandora's Box, we would call it Asimov's Machine.
+Truly gorgeous writing.  This man is not a legend without reason.  Visionary and foundational are his works.  The very first story had me hook, line, and sinker.  The last one left me with a feeling of dread.  If we didn't have a term for Pandora's Box, we would call it Asimov's Machine.
 
 Kinda makes you give AI a sideways glance.  He says while using AI to design this website.

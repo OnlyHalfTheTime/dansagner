@@ -26,4 +26,4 @@ draft: false
 
 <!-- Imported from PCMN (People's Choice Movie Night) note. -->
 
-Clearly an influential piece of media, it's just not for me.  Gorgeous art, great vision, well executed.  I just couldn't bring myself to care.  Maybe that's my blindspot with anime.
+Clearly an influential piece of media, it's just not for me.  Gorgeous art, great vision, well executed.  I just couldn't bring myself to care.  Maybe that's my blind spot with anime.

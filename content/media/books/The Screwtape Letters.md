@@ -28,11 +28,11 @@ quote: She's the sort of woman who lives for others - you can tell the others by
 
 ### A devil on the shoulder for the devil on your shoulder.
 
-In a way, it's no surprise that I love this book.  Seamus Riley once called myself and my compatriots "woke," because we are hyper-concerned with ethics and morality.  I make no argument here, and indeed wear such an accolade with pride.  Here, we see a different morality than my own, but it is so genuinely believed and so well thought-out that one cannot help but be drawn into Lewis's world.
+In a way, it's no surprise that I love this book.  Seamus Riley once called me and my compatriots "woke," because we are hyper-concerned with ethics and morality.  I make no argument here, and indeed wear such an accolade with pride.  Here, we see a different morality than my own, but it is so genuinely believed and so well thought-out that one cannot help but be drawn into Lewis's world.
 
 A collection of missives from Screwtape, an older, more experienced demon, to his "nephew" Wormwood, giving advice related to the fieldwork of tempting humans away from God, whom he names "The Enemy."  Wormwood has been assigned a human as the proverbial "devil on your shoulder" and tasked with influencing his actions, herding him into the hands of Lucifer.  We learn of this human's life only through the advice given by Screwtape.
 
-For exmaple, Wormwood is worried about the about the "Unselfishness" that his human feels towards a romantic partner.  Screwtape explains that even The Adversary's edicts can be twisted to their own devilish ends.  He describes a game that he calls the "Generous Conflict Illusion."
+For example, Wormwood is worried about the "Unselfishness" that his human feels towards a romantic partner.  Screwtape explains that even The Adversary's edicts can be twisted to their own devilish ends.  He describes a game that he calls the "Generous Conflict Illusion."
 
 ---
 
@@ -42,6 +42,6 @@ You see how it is done? If each side had been frankly contending for its own rea
 
 ---
 
-Lewis's deep understanding of the general social psyche, and of the Christianity of his time allows him to twist and examine seemingly mundane thoughts and actions, flooding them with illumination until each banal decision we make, or fail to make, is proved to be the deviation that leads to damnation.
+Lewis's deep understanding of the general social psyche, and of the Christianity of his time, allows him to twist and examine seemingly mundane thoughts and actions, flooding them with illumination until each banal decision we make, or fail to make, is proved to be the deviation that leads to damnation.
 
-A thoroughly enjoyable read.  I have both read and listened to this book.  The narrator, Ralph Cosham, is an ideal casting as Screwtape.  To listen as he delivers an firm, preachy, authoritative Screwtape is a joy.
+A thoroughly enjoyable read.  I have both read and listened to this book.  The narrator, Ralph Cosham, is an ideal casting as Screwtape.  To listen as he delivers a firm, preachy, authoritative Screwtape is a joy.

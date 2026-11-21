@@ -26,10 +26,10 @@ draft: false
 
 ### Stubbornly refusing to be my kind of game.
 
-On paper, I should adore this game.  Space travel, no load doors, tons of stuff to fill your inventory, build your own ship, explore the galaxy!  Honestly, it's great.  It's just not enough.  There is not real sense of progression past a certain point.  You fill up your suit with modules, then full up your ship, and your cruiser. and you make a bajillion units a minute.  
+On paper, I should adore this game.  Space travel, no load doors, tons of stuff to fill your inventory, build your own ship, explore the galaxy!  Honestly, it's great.  It's just not enough.  There is no real sense of progression past a certain point.  You fill up your suit with modules, then fill up your ship, and your cruiser, and you make a bajillion units a minute.  
 
 For what?  
 
-Normally, "number go up" is enough for me, but it should be tied to *something* else.  I think some part of the gameplay loop is missing for me.  The 
+Normally, "number go up" is enough for me, but it should be tied to *something* else.  I think some part of the gameplay loop is missing for me.
 
-I have to, in the name of fairness, call out Sean and Hello games for their relentless updates and releases.  The expeditions are a fun "seasonal event" and give you the opportunity to grab special loot.  That's an incentive to keep playing, but I burn out quickly.  Amazing game, to be sure, I'm just not that into her.
+I have to, in the name of fairness, call out Sean and Hello Games for their relentless updates and releases.  The expeditions are a fun "seasonal event" and give you the opportunity to grab special loot.  That's an incentive to keep playing, but I burn out quickly.  Amazing game, to be sure, I'm just not that into her.

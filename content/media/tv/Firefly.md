@@ -27,6 +27,6 @@ draft: false
 
 ### "It's my estimation that every man ever got a statue made of him was one kind of sumbitch or another."
 
-With its clever dialogue and lightning-in-a-bottle casting, Wheadon's *Firefly* is the hardcore drugs of TV shows. If you haven't watched *Firefly*, you're missing out on the best television you will ever experience, followed by a lifetime of withdrawal.  It's too good.  Don't do this to yourself.  There's too much to live for.
+With its clever dialogue and lightning-in-a-bottle casting, Whedon's *Firefly* is the hardcore drugs of TV shows. If you haven't watched *Firefly*, you're missing out on the best television you will ever experience, followed by a lifetime of withdrawal.  It's too good.  Don't do this to yourself.  There's too much to live for.
 
 Obligatory "Fox did 'em dirty."

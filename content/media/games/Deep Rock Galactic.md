@@ -28,4 +28,4 @@ draft: false
 
 Press 'V' to pay respects.
 
-This game has one of the best damn gameplay loops of all time.  Pick a mission, shoot the bugs, get the minerals, get the the extraction.  Simple and endlessly complex.  Get yourself a good group of dwarves and watch the hours just disappear.
+This game has one of the best damn gameplay loops of all time.  Pick a mission, shoot the bugs, get the minerals, get to the extraction.  Simple and endlessly complex.  Get yourself a good group of dwarves and watch the hours just disappear.
