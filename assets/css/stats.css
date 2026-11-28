@@ -49,3 +49,13 @@
 .hs table { border-collapse: collapse; margin-top: .5rem; width: 100%; font-variant-numeric: tabular-nums; }
 .hs th, .hs td { text-align: left; padding: .2rem .75rem .2rem 0; border-bottom: 1px solid var(--border); }
 .hs th { color: var(--muted); font-weight: 600; }
+
+/* per-section groups (plex, services, speed, nas, router) */
+.hs-group { margin: 0 0 2.75rem; }
+.hs-group > h2 { font-size: 1.35rem; margin: 0 0 .25rem; }
+.hs-group > .hs-updated { margin-bottom: .85rem; }
+.hs-group .hs-tiles { margin-bottom: 1.5rem; }
+.hs-group .hs-chart { margin-bottom: 0; }
+.hs-chart h3 { font-size: 1.05rem; margin: 0 0 .4rem; }
+.hs-multiples { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: .25rem 1.5rem; }
+.hs-key-none { width: 10px; height: 10px; background: none; }

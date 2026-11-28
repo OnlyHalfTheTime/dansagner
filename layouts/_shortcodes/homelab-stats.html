@@ -29,6 +29,63 @@
       <details><summary>Show as a table</summary><table></table></details>
     </div>
   </section>
+
+  {{- /* One group per public.json section, each with its own as_of freshness line. JS unhides the ones present. */}}
+  <section class="hs-group" id="hs-plex" hidden>
+    <h2>Plex</h2>
+    <p class="hs-updated"></p>
+    <div class="hs-tiles"></div>
+    <div class="hs-chart" id="hs-plex-daily" hidden>
+      <h3>Plays per day</h3>
+      <p class="hs-legend"><span><i class="hs-key hs-key-box" style="--c:var(--hs-s2)"></i>Movies</span><span><i class="hs-key hs-key-box" style="--c:var(--hs-s1)"></i>TV episodes</span></p>
+      <div class="hs-plot"></div>
+      <details><summary>Show as a table</summary><table></table></details>
+    </div>
+  </section>
+
+  <section class="hs-group" id="hs-services" hidden>
+    <h2>Self-hosted services</h2>
+    <p class="hs-updated"></p>
+    <div class="hs-tiles"></div>
+    <div class="hs-chart" id="hs-services-daily" hidden>
+      <h3>Availability per day</h3>
+      <p class="hs-legend"><span><i class="hs-key hs-key-line" style="--c:var(--hs-s1)"></i>Share of hourly checks where a service was up</span></p>
+      <div class="hs-plot"></div>
+      <details><summary>Show as a table</summary><table></table></details>
+    </div>
+  </section>
+
+  <section class="hs-group" id="hs-speed" hidden>
+    <h2>Internet speed</h2>
+    <p class="hs-updated"></p>
+    <div class="hs-tiles"></div>
+    <div class="hs-chart" id="hs-speed-daily" hidden>
+      <h3>Nightly speed test</h3>
+      <div class="hs-multiples">
+        <div id="hs-speed-down">
+          <p class="hs-legend"><span><i class="hs-key hs-key-line" style="--c:var(--hs-s2)"></i>Download, Mbps</span></p>
+          <div class="hs-plot"></div>
+        </div>
+        <div id="hs-speed-up">
+          <p class="hs-legend"><span><i class="hs-key hs-key-line" style="--c:var(--hs-s1)"></i>Upload, Mbps</span></p>
+          <div class="hs-plot"></div>
+        </div>
+      </div>
+      <details><summary>Show as a table</summary><table></table></details>
+    </div>
+  </section>
+
+  <section class="hs-group" id="hs-nas" hidden>
+    <h2>NAS</h2>
+    <p class="hs-updated"></p>
+    <div class="hs-tiles"></div>
+  </section>
+
+  <section class="hs-group" id="hs-router" hidden>
+    <h2>Router</h2>
+    <p class="hs-updated"></p>
+    <div class="hs-tiles"></div>
+  </section>
 </div>
 <script src="{{ "js/d3.stats.min.js" | relURL }}" defer></script>
 <script src="{{ "js/stats.js" | relURL }}" defer></script>

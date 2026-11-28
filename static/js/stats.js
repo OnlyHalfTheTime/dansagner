@@ -11,6 +11,8 @@
   const parseDay = d3.timeParse("%Y-%m-%d");
   const fmtDay = d3.timeFormat("%b %-d");
   const fmtDayLong = d3.timeFormat("%a, %b %-d");
+  const fmtDate = d3.timeFormat("%b %-d, %Y");
+  const fmtMonth = d3.timeFormat("%b %Y");
   const fmtInt = d3.format(",d");
   const fmtPct = d3.format(".1%");
 
@@ -30,11 +32,12 @@
     return `${Math.round(h / 24)} days ago`;
   }
 
-  const days = (rows, fields) =>
+  // Daily rows with every `fields` value numeric; `optional` fields are copied (NaN if absent).
+  const days = (rows, fields, optional = []) =>
     (Array.isArray(rows) ? rows : [])
       .map((r) => {
         const o = { date: parseDay(String(r && r.date)) };
-        for (const f of fields) o[f] = num(r[f]);
+        for (const f of [...fields, ...optional]) o[f] = num(r && r[f]);
         return o;
       })
       .filter((r) => r.date && fields.every((f) => Number.isFinite(r[f])));
@@ -65,7 +68,7 @@
   }
 
   function drawTiles(S) {
-    const box = $(".hs-tiles");
+    const box = $(":scope > .hs-tiles");
     box.replaceChildren();
     const st = S.storage, dr = S.drives, sm = S.smart, dns = S.dns, bk = S.backups, wan = S.wan;
 
@@ -111,16 +114,16 @@
   const M = { top: 8, right: 8, bottom: 26, left: 54 };
   const H = 220;
 
-  function frame(sel) {
+  function frame(sel, h = H) {
     const host = $(sel);
     const plot = host.querySelector(".hs-plot");
     plot.replaceChildren();
     const width = Math.max(280, plot.clientWidth);
     const svg = d3.select(plot).append("svg")
-      .attr("viewBox", `0 0 ${width} ${H}`).attr("width", width).attr("height", H)
+      .attr("viewBox", `0 0 ${width} ${h}`).attr("width", width).attr("height", h)
       .attr("role", "img");
     const tip = d3.select(plot).append("div").attr("class", "hs-tip").attr("hidden", "");
-    return { host, plot, svg, tip, width, iw: width - M.left - M.right, ih: H - M.top - M.bottom };
+    return { host, plot, svg, tip, width, iw: width - M.left - M.right, ih: h - M.top - M.bottom };
   }
 
   function axes(f, x, y, yFmt, ticks) {
@@ -305,17 +308,287 @@
     table("#hs-storage", ["Date", "Stored"], data.map((d) => [fmtDayLong(d.date), bytes(d.used)]));
   }
 
+  // ---------------------------------------------------------- per-section groups
+  // Each newer public.json section gets its own block (#hs-<name>), hidden when the
+  // section is missing, with a freshness line from its own as_of.
+
+  // Hours before a section's as_of counts as stale. The docs say 12h; the speed test only
+  // runs once a night (~03:30), so it would read as stale every afternoon at 12h.
+  const STALE_H = { speed: 30 };
+
+  function group(S, name, prefix) {
+    const sec = $(`#hs-${name}`);
+    const data = S[name];
+    sec.hidden = !(data && typeof data === "object" && !Array.isArray(data));
+    if (sec.hidden) return null;
+    const asOf = new Date(String(data.as_of));
+    const known = !isNaN(asOf);
+    const stale = !known || Date.now() - asOf > (STALE_H[name] || 12) * 36e5;
+    const line = sec.querySelector(".hs-updated");
+    line.textContent = known
+      ? `${prefix} ${ago(asOf)}${stale ? " — this source may be down, so these numbers are stale." : "."}`
+      : "No update time, so treat these numbers as stale.";
+    line.classList.toggle("hs-stale", stale);
+    const box = sec.querySelector(".hs-tiles");
+    box.replaceChildren();
+    return { data, asOf: known ? asOf : null, stale, box };
+  }
+
+  const obj = (v) => (v && typeof v === "object" ? v : {});
+  const plural = (n, one, many = `${one}s`) => `${fmtInt(n)} ${n === 1 ? one : many}`;
+
+  function duration(s) {
+    s = num(s);
+    if (!Number.isFinite(s) || s < 0) return "–";
+    const h = s / 3600;
+    if (h < 1) return plural(Math.max(1, Math.round(s / 60)), "minute");
+    if (h < 48) return plural(Math.round(h), "hour");
+    return plural(Math.floor(h / 24), "day");
+  }
+
+  const hours = (s) => plural(Math.round(num(s) / 3600), "hour");
+
+  // Uptime at as_of, extrapolated to now unless the section is stale (the box may have
+  // rebooted since). The boot time doesn't depend on now either way.
+  function uptimeTile(label, g) {
+    const up = num(g.data.uptime_s);
+    if (!Number.isFinite(up)) return null;
+    const now = g.asOf && !g.stale ? up + (Date.now() - g.asOf) / 1000 : up;
+    const boot = g.asOf ? new Date(+g.asOf - up * 1000) : null;
+    return tile(label, duration(now), boot ? `Last restarted ${fmtDate(boot)}` : "");
+  }
+
+  // ---------------------------------------------------------- generic charts
+
+  // Lines over days. series: [{key, color, label, fmt}]. Straight segments: these are
+  // one-a-day samples, not a continuous signal.
+  function lineChart(sel, data, series, { yFmt, domain, h = H }) {
+    const f = frame(sel, h);
+    const x = d3.scaleTime().domain(d3.extent(data, (d) => d.date)).range([0, f.iw]);
+    const y = d3.scaleLinear().domain(domain).nice().range([f.ih, 0]);
+    const g = axes(f, x, y, yFmt, tickDates(data.map((d) => d.date), f.iw));
+    for (const s of series) {
+      g.append("path").datum(data).attr("class", "hs-line").attr("stroke", s.color)
+        .attr("d", d3.line().x((d) => x(d.date)).y((d) => y(d[s.key])));
+    }
+    const cross = g.append("line").attr("class", "hs-cross").attr("y1", 0).attr("y2", f.ih).style("display", "none");
+    const dots = series.map((s) => g.append("circle").attr("r", 4.5).attr("class", "hs-dot")
+      .attr("fill", s.color).style("display", "none"));
+    const bis = d3.bisector((d) => d.date).center;
+    g.append("rect").attr("width", f.iw).attr("height", f.ih).attr("fill", "transparent")
+      .on("pointermove", (ev) => {
+        const d = data[bis(data, x.invert(d3.pointer(ev)[0]))];
+        const cx = x(d.date);
+        cross.attr("x1", cx).attr("x2", cx).style("display", null);
+        series.forEach((s, i) => dots[i].attr("cx", cx).attr("cy", y(d[s.key])).style("display", null));
+        showTip(f, cx + M.left, M.top + Math.min(...series.map((s) => y(d[s.key]))), fmtDayLong(d.date),
+          series.map((s) => ({ color: s.color, value: s.fmt(d[s.key]), label: s.label })));
+      })
+      .on("pointerleave", () => { cross.style("display", "none"); dots.forEach((c) => c.style("display", "none")); f.tip.attr("hidden", ""); });
+  }
+
+  // Two series stacked per day, like the DNS chart: lower on the baseline, upper on top
+  // after a 2px gap; whichever segment is on top gets the rounded corners.
+  // lower/upper: {key, color, label}. extra(d) adds keyless tooltip rows.
+  function stackChart(sel, data, lower, upper, extra = () => []) {
+    const f = frame(sel);
+    const lo = (d) => d[lower.key], hi = (d) => d[upper.key];
+    const x = d3.scaleBand().domain(data.map((d) => +d.date)).range([0, f.iw]).paddingInner(0.25).paddingOuter(0.1);
+    const y = d3.scaleLinear().domain([0, Math.max(4, d3.max(data, (d) => lo(d) + hi(d)) * 1.08)]).nice().range([f.ih, 0]);
+    const g = f.svg.append("g").attr("transform", `translate(${M.left},${M.top})`);
+    g.append("g").attr("class", "hs-grid")
+      .call(d3.axisLeft(y).ticks(4).tickSize(-f.iw).tickFormat(""))
+      .call((s) => s.select(".domain").remove());
+    g.append("g").attr("class", "hs-axis")
+      .call(d3.axisLeft(y).ticks(4).tickSize(0).tickPadding(8).tickFormat((v) => (Number.isInteger(v) ? fmtInt(v) : "")))
+      .call((s) => s.select(".domain").remove());
+    const ticks = tickDates(data.map((d) => d.date), f.iw);
+    g.append("g").attr("class", "hs-axis").attr("transform", `translate(0,${f.ih})`)
+      .call(d3.axisBottom(x).tickValues(ticks.map((d) => +d)).tickSize(0).tickPadding(8)
+        .tickFormat((v) => fmtDay(new Date(v))))
+      .call((s) => s.select(".domain").remove());
+    const bw = x.bandwidth(), GAP = 2;
+    const bars = g.selectAll("g.bar").data(data).join("g").attr("class", "bar");
+    bars.append("path").attr("fill", lower.color).attr("d", (d) =>
+      topRounded(x(+d.date), y(lo(d)), bw, f.ih - y(lo(d)), hi(d) > 0 ? 0 : 4));
+    bars.append("path").attr("fill", upper.color).attr("d", (d) => {
+      const top = y(lo(d) + hi(d));
+      return topRounded(x(+d.date), top, bw, y(lo(d)) - top - (lo(d) > 0 ? GAP : 0), 4);
+    });
+    bars.append("rect").attr("x", (d) => x(+d.date) - 2).attr("width", bw + 4).attr("y", 0)
+      .attr("height", f.ih).attr("fill", "transparent")
+      .on("pointerenter pointermove", (ev, d) => {
+        bars.attr("opacity", (o) => (o === d ? 1 : 0.55));
+        showTip(f, x(+d.date) + bw / 2 + M.left, M.top + y(lo(d) + hi(d)), fmtDayLong(d.date), [
+          { color: upper.color, value: fmtInt(hi(d)), label: upper.label, kind: "box" },
+          { color: lower.color, value: fmtInt(lo(d)), label: lower.label, kind: "box" },
+          ...extra(d).map((r) => ({ ...r, kind: "none" })),
+        ]);
+      })
+      .on("pointerleave", () => { bars.attr("opacity", 1); f.tip.attr("hidden", ""); });
+  }
+
+  // ---------------------------------------------------------- Plex
+
+  function drawPlex(S) {
+    const g = group(S, "plex", "Updated");
+    if (!g) return;
+    const lib = obj(g.data.library), all = obj(g.data.all_time), l30 = obj(g.data.last30);
+
+    if (Number.isFinite(num(l30.plays))) {
+      const v = num(l30.viewers);
+      g.box.append(tile("Plays, last 30 days", fmtInt(num(l30.plays)),
+        `${hours(l30.watched_s)} watched${Number.isFinite(v) ? ` by ${plural(v, "person", "people")}` : ""}`));
+    }
+    if (Number.isFinite(num(all.plays))) {
+      const since = all.since ? parseDay(String(all.since)) : null;
+      const yrs = num(all.watched_s) / (8766 * 3600);
+      g.box.append(tile("Plays, all time", fmtInt(num(all.plays)),
+        `${hours(all.watched_s)}${yrs >= 1 ? ` (${d3.format(".1f")(yrs)} years)` : ""} watched${since ? ` since ${fmtMonth(since)}` : ""}`));
+    }
+    if (Number.isFinite(num(lib.movies))) {
+      const parts = [];
+      if (num(lib.shows)) parts.push(`${plural(num(lib.shows), "show")} (${plural(num(lib.episodes), "episode")})`);
+      if (num(lib.tracks)) parts.push(`${plural(num(lib.tracks), "song")} on ${plural(num(lib.albums), "album")}`);
+      g.box.append(tile("Library", plural(num(lib.movies), "movie"), parts.join(" · ")));
+    }
+    const st = obj(l30.streams);
+    const dp = num(st.direct_play), ds = num(st.direct_stream), tc = num(st.transcode);
+    if ([dp, ds, tc].every(Number.isFinite) && dp + ds + tc > 0) {
+      g.box.append(tile("Streams not transcoded, 30d", fmtPct((dp + ds) / (dp + ds + tc)),
+        `${fmtInt(dp)} direct play · ${fmtInt(ds)} direct stream · ${fmtInt(tc)} transcoded`));
+    }
+
+    const data = days(g.data.daily, ["movies", "tv"], ["music", "watched_s"]);
+    const chart = $("#hs-plex-daily");
+    chart.hidden = data.length < 2;
+    if (chart.hidden) return;
+    const C = { tv: css("--hs-s1"), movies: css("--hs-s2") };
+    stackChart("#hs-plex-daily", data,
+      { key: "tv", color: C.tv, label: "TV episodes" },
+      { key: "movies", color: C.movies, label: "movies" },
+      (d) => [
+        ...(d.music > 0 ? [{ value: fmtInt(d.music), label: "music" }] : []),
+        ...(Number.isFinite(d.watched_s) ? [{ value: d3.format(".1f")(d.watched_s / 3600), label: "hours watched" }] : []),
+      ]);
+    const opt = (v, f) => (Number.isFinite(v) ? f(v) : "–");
+    table("#hs-plex-daily", ["Date", "Movies", "TV episodes", "Music", "Hours watched"],
+      data.map((d) => [fmtDayLong(d.date), fmtInt(d.movies), fmtInt(d.tv), opt(d.music, fmtInt),
+        opt(d.watched_s, (s) => d3.format(".1f")(s / 3600))]));
+  }
+
+  // ---------------------------------------------------------- Uptime Kuma
+
+  const fmtAvail = (v) => `${d3.format(".2f")(v)}%`;
+
+  function drawServices(S) {
+    const g = group(S, "services", "Checked");
+    if (!g) return;
+    const mon = num(g.data.monitors), up = num(g.data.up);
+    if (Number.isFinite(mon) && Number.isFinite(up) && mon > 0) {
+      const down = mon - up;
+      g.box.append(tile("Services up now", `${fmtInt(up)} of ${fmtInt(mon)}`,
+        down > 0 ? `${plural(down, "monitor")} not reporting up` : "Every monitor reporting up",
+        down > 0 ? "bad" : "good"));
+    }
+    const data = days(g.data.daily, ["availability"]);
+    const a30 = g.data.availability_30d == null ? NaN : num(g.data.availability_30d);
+    g.box.append(tile(
+      data.length && data.length < 30 ? `Availability, last ${plural(data.length, "day")}` : "Availability, 30 days",
+      Number.isFinite(a30) ? fmtAvail(a30) : "–",
+      Number.isFinite(a30) ? "Share of hourly checks that found a service up" : "Waiting for the first full day of checks"));
+
+    const chart = $("#hs-services-daily");
+    chart.hidden = data.length < 2;
+    if (chart.hidden) return;
+    const [mn] = d3.extent(data, (d) => d.availability);
+    // Zoom in on the top of the scale (all-99s days would otherwise be a flat line at 100).
+    const floor = Math.max(0, Math.min(99, Math.floor(mn - 0.5)));
+    lineChart("#hs-services-daily", data,
+      [{ key: "availability", color: css("--hs-s1"), label: "of checks up", fmt: fmtAvail }],
+      { yFmt: (v) => `${d3.format("~f")(v)}%`, domain: [floor, 100] });
+    table("#hs-services-daily", ["Date", "Availability"], data.map((d) => [fmtDayLong(d.date), fmtAvail(d.availability)]));
+  }
+
+  // ---------------------------------------------------------- speed test
+
+  const fmtMbps = (v) => `${d3.format(v >= 100 ? ",.0f" : ".1f")(v)} Mbps`;
+  const fmtMs = (v) => `${d3.format(".1f")(v)} ms`;
+
+  function drawSpeed(S) {
+    const g = group(S, "speed", "Last test ran");
+    if (!g) return;
+    const L = obj(g.data.latest);
+    const data = days(g.data.daily, ["down_mbps", "up_mbps"], ["ping_ms"]);
+    const avg = (k, f) => (data.length >= 2 ? `${data.length}-night average ${f(d3.sum(data, (d) => d[k]) / data.length)}` : "");
+    if (Number.isFinite(num(L.down_mbps))) g.box.append(tile("Download", fmtMbps(num(L.down_mbps)), avg("down_mbps", fmtMbps)));
+    if (Number.isFinite(num(L.up_mbps))) g.box.append(tile("Upload", fmtMbps(num(L.up_mbps)), avg("up_mbps", fmtMbps)));
+    if (Number.isFinite(num(L.ping_ms))) {
+      const p = data.filter((d) => Number.isFinite(d.ping_ms));
+      g.box.append(tile("Ping", fmtMs(num(L.ping_ms)),
+        p.length >= 2 ? `${p.length}-night average ${fmtMs(d3.sum(p, (d) => d.ping_ms) / p.length)}` : ""));
+    }
+
+    const chart = $("#hs-speed-daily");
+    chart.hidden = data.length < 2;
+    if (chart.hidden) return;
+    // Download and upload differ ~25x, so each gets its own panel and scale.
+    for (const [sel, key, color, label] of [
+      ["#hs-speed-down", "down_mbps", css("--hs-s2"), "download"],
+      ["#hs-speed-up", "up_mbps", css("--hs-s1"), "upload"],
+    ]) {
+      lineChart(sel, data, [{ key, color, label, fmt: fmtMbps }],
+        { yFmt: fmtInt, domain: [0, d3.max(data, (d) => d[key]) * 1.08 || 1], h: 170 });
+    }
+    table("#hs-speed-daily", ["Date", "Download", "Upload", "Ping"], data.map((d) =>
+      [fmtDayLong(d.date), fmtMbps(d.down_mbps), fmtMbps(d.up_mbps), Number.isFinite(d.ping_ms) ? fmtMs(d.ping_ms) : "–"]));
+  }
+
+  // ---------------------------------------------------------- NAS and router
+
+  function drawNas(S) {
+    const g = group(S, "nas", "Updated");
+    if (!g) return;
+    const n = g.data;
+    const ut = uptimeTile("NAS uptime", g);
+    if (ut) g.box.append(ut);
+    const a = num(n.apps), ar = num(n.apps_running), v = num(n.vms), vr = num(n.vms_running);
+    if ([a, ar, v, vr].every(Number.isFinite)) {
+      g.box.append(tile("Apps and VMs running", fmtInt(ar + vr),
+        `${fmtInt(ar)} of ${plural(a, "app")} · ${fmtInt(vr)} of ${plural(v, "VM")}`));
+    }
+    if (Number.isFinite(num(n.snapshots))) {
+      g.box.append(tile("Snapshots", fmtInt(num(n.snapshots)), "Point-in-time copies kept on the pools"));
+    }
+    const scrub = n.last_scrub ? new Date(String(n.last_scrub)) : null;
+    const errs = num(n.scrub_errors);
+    if (scrub && !isNaN(scrub)) {
+      g.box.append(tile("Every pool scrubbed within", ago(scrub).replace(/ ago$/, ""),
+        Number.isFinite(errs) ? (errs ? `${plural(errs, "error")} found` : "No errors found") : "",
+        Number.isFinite(errs) ? (errs ? "bad" : "good") : undefined));
+    } else if ("last_scrub" in n) {
+      g.box.append(tile("Pool scrubs", "None yet", "No completed scrub on record", "bad"));
+    }
+  }
+
+  function drawRouter(S) {
+    const g = group(S, "router", "Checked");
+    if (!g) return;
+    const ut = uptimeTile("Router uptime", g);
+    if (ut) g.box.append(ut);
+  }
+
   // ---------------------------------------------------------- load
 
   let S = null;
   function drawAll() {
     if (!S) return;
-    for (const fn of [drawTiles, drawWan, drawDns, drawStorage]) {
+    for (const fn of [drawTiles, drawWan, drawDns, drawStorage, drawPlex, drawServices, drawSpeed, drawNas, drawRouter]) {
       try { fn(S); } catch (e) { console.error("stats:", fn.name, e); }
     }
   }
 
-  const status = $(".hs-updated");
+  const status = $(":scope > .hs-updated");
   fetch(root.dataset.src, { cache: "no-cache" })
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then((json) => {
