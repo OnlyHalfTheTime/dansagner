@@ -532,14 +532,12 @@
     const chart = $("#hs-speed-daily");
     chart.hidden = data.length < 2;
     if (chart.hidden) return;
-    // Download and upload differ ~25x, so each gets its own panel and scale.
-    for (const [sel, key, color, label] of [
-      ["#hs-speed-down", "down_mbps", css("--hs-s2"), "download"],
-      ["#hs-speed-up", "up_mbps", css("--hs-s1"), "upload"],
-    ]) {
-      lineChart(sel, data, [{ key, color, label, fmt: fmtMbps }],
-        { yFmt: fmtInt, domain: [0, d3.max(data, (d) => d[key]) * 1.08 || 1], h: 170 });
-    }
+    // One shared Mbps axis: the line is close to symmetric, which separate scales would hide.
+    // Colors follow the traffic chart: orange = download, blue = upload.
+    lineChart("#hs-speed-daily", data, [
+      { key: "down_mbps", color: css("--hs-s2"), label: "download", fmt: fmtMbps },
+      { key: "up_mbps", color: css("--hs-s1"), label: "upload", fmt: fmtMbps },
+    ], { yFmt: fmtInt, domain: [0, d3.max(data, (d) => Math.max(d.down_mbps, d.up_mbps)) * 1.08 || 1] });
     table("#hs-speed-daily", ["Date", "Download", "Upload", "Ping"], data.map((d) =>
       [fmtDayLong(d.date), fmtMbps(d.down_mbps), fmtMbps(d.up_mbps), Number.isFinite(d.ping_ms) ? fmtMs(d.ping_ms) : "–"]));
   }

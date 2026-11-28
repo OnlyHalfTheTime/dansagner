@@ -57,5 +57,4 @@
 .hs-group .hs-tiles { margin-bottom: 1.5rem; }
 .hs-group .hs-chart { margin-bottom: 0; }
 .hs-chart h3 { font-size: 1.05rem; margin: 0 0 .4rem; }
-.hs-multiples { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: .25rem 1.5rem; }
 .hs-key-none { width: 10px; height: 10px; background: none; }
