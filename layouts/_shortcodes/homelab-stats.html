@@ -1,0 +1,34 @@
+{{- /* Homelab stats dashboard. JSON pushed by the claudesrv collector; URL: src arg, else params.homelabStatsJSON, else the homelab-stats repo. */ -}}
+{{- $src := .Get "src" | default site.Params.homelabStatsJSON | default "https://raw.githubusercontent.com/OnlyHalfTheTime/homelab-stats/main/data/public.json" -}}
+{{- $css := resources.Get "css/stats.css" | minify | fingerprint -}}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+<div class="hs hs-loading" data-src="{{ $src }}">
+  <p class="hs-updated" role="status">Loading…</p>
+  <div class="hs-tiles"></div>
+
+  <section class="hs-chart" id="hs-wan" hidden>
+    <h2>Internet traffic per day</h2>
+    <p class="hs-legend"><span><i class="hs-key hs-key-line" style="--c:var(--hs-s1)"></i>Uploaded (mostly Plex streams)</span><span><i class="hs-key hs-key-line" style="--c:var(--hs-s2)"></i>Downloaded</span></p>
+    <div class="hs-plot"></div>
+    <details><summary>Show as a table</summary><table></table></details>
+  </section>
+
+  <section class="hs-chart" id="hs-dns" hidden>
+    <h2>DNS queries per day</h2>
+    <p class="hs-legend"><span><i class="hs-key hs-key-box" style="--c:var(--hs-s2)"></i>Blocked (ads, trackers)</span><span><i class="hs-key hs-key-box" style="--c:var(--hs-s1)"></i>Allowed</span></p>
+    <div class="hs-plot"></div>
+    <details><summary>Show as a table</summary><table></table></details>
+  </section>
+
+  <section class="hs-chart" id="hs-storage" hidden>
+    <h2>Media storage</h2>
+    <div class="hs-capacity" aria-hidden="true"></div>
+    <p class="hs-capacity-label"></p>
+    <div class="hs-growth" hidden>
+      <div class="hs-plot"></div>
+      <details><summary>Show as a table</summary><table></table></details>
+    </div>
+  </section>
+</div>
+<script src="{{ "js/d3.stats.min.js" | relURL }}" defer></script>
+<script src="{{ "js/stats.js" | relURL }}" defer></script>
