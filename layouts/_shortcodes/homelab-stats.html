@@ -1,5 +1,5 @@
 {{- /* Homelab stats dashboard. JSON pushed by the claudesrv collector; URL: src arg, else params.homelabStatsJSON, else the homelab-stats repo. */ -}}
-{{- $src := .Get "src" | default site.Params.homelabStatsJSON | default "https://raw.githubusercontent.com/OnlyHalfTheTime/homelab-stats/main/data/public.json" -}}
+{{- $src := .Get "src" | default site.Params.homelabStatsJSON | default "https://raw.githubusercontent.com/OnlyHalfTheTime/homelab-stats/data/public.json" -}}
 {{- $css := resources.Get "css/stats.css" | minify | fingerprint -}}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
 <div class="hs hs-loading" data-src="{{ $src }}">
