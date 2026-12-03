@@ -178,7 +178,7 @@ Since then, a few more of the original drives have failed and been replaced. Tha
 
 ## Who will watch the watchman?
 
-After all the network drama, I set up monitoring with Uptime Kuma. But, of course, it was running in a docker container in a VM on the server it was monitoring. If the server's down, it can't tell me.
+After all the network drama, I set up [monitoring with Uptime Kuma](../../stats/index.md). But, of course, it was running in a docker container in a VM on the server it was monitoring. If the server's down, it can't tell me.
 
 So there's a second instance on a Raspberry Pi that watches the first. Simple and cheap, just like me.
 
@@ -199,6 +199,6 @@ So there's a second instance on a Raspberry Pi that watches the first. Simple an
 - Change a VM's IP while it's off and assume it'll stick.
 - Trust a command, from a person or an AI, without reading it first.
 
-Nastalgia has been running ever since. The old server is out to pasture. I'll get around to wiping its drives eventually.  As a matter of fact, one good turn deserves another.  Time to [re-purpose some old hardware as a backup box](../truebak-datto-backup-box/index.md)!
+Nastalgia has been [running ever since](../../stats/index.md). The old server is out to pasture. I'll get around to wiping its drives eventually.  As a matter of fact, one good turn deserves another.  Time to [re-purpose some old hardware as a backup box](../truebak-datto-backup-box/index.md)!
 
 For how I kept the documentation in step with all of this, see [Using Claude to Document My Homelab](../using-claude-for-homelab-documentation/index.md).

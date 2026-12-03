@@ -141,7 +141,7 @@ If the drive is asleep, that command says so and exits *without waking it up*. M
 
 ### Skipping SMART tests
 
-This is my call, and I'll defend it. Every SMART test wakes the drives. Instead, there's a weekly scrub, Sundays at 2 AM.
+This is my call, and I'll defend it. Every SMART test wakes the drives. Instead, there's a [weekly scrub](../../stats/index.md), Sundays at 2 AM.
 
 A scrub reads every block that holds data. A resilver needs exactly those same blocks. So the scrub tests what a rebuild actually depends on, and it alerts me when something's wrong. What I give up is early warning: a long SMART test also reads the empty parts of the disk, and bad sector counts often start climbing before a scrub ever finds an error.
 
@@ -242,6 +242,6 @@ A backup you've never restored from is a rumor. Before calling it done:
 - Forget that my laptop has the whole media server mounted inside my home folder.
 - Stop at the forum answer when the error doesn't quite fit.
 
-The old Datto has a new job, and it's doing it quietly every night at midnight. NAStalgia finally has somewhere to land if the worst happens.
+The old Datto has a new job, and it's [doing it quietly every night](../../stats/index.md) at midnight. NAStalgia finally has somewhere to land if the worst happens.
 
 For the server this box protects, see [Migrating Plex, new NAS build](../plex-migration-to-nastalgia/index.md).

@@ -10,7 +10,7 @@ tags:
 
 Every homelab has a bus factor of one. Mine is me.
 
-If I get hit by a bus tomorrow, my family inherits a closet full of blinking lights, a media server everyone uses, and a network that quietly runs the house. They didn't ask for any of it. Morbid though it may be to think on, the least I can do is leave instructions.
+If I get hit by a bus tomorrow, my family inherits [a closet full of blinking lights](../../stats/index.md), a media server everyone uses, and a network that quietly runs the house. They didn't ask for any of it. Morbid though it may be to think on, the least I can do is leave instructions.
 
 > The cobbler's children have no shoes.
 

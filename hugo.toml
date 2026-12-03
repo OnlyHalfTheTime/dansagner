@@ -30,6 +30,10 @@ enableRobotsTXT = true
     name = "CV"
     pageRef = "/cv"
     weight = 40
+  [[menus.main]]
+    name = "Homelab Stats"
+    pageRef = "/stats"
+    weight = 50
 
 [taxonomies]
   tag = "tags"
@@ -67,3 +71,9 @@ enableRobotsTXT = true
 # home.json = search index for static/js/search.js
 [outputs]
   home = ["HTML", "RSS", "JSON"]
+
+# Resolve Obsidian-style relative links (../post/index.md) and image paths to real URLs
+[markup.goldmark.renderHooks.link]
+  useEmbedded = "fallback"
+[markup.goldmark.renderHooks.image]
+  useEmbedded = "fallback"
